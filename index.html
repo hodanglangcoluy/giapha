@@ -269,7 +269,7 @@ body.fr-hv .hd .bl,body.fr-sen .hd .bl{left:8px;bottom:8px;transform:scaleY(-1)}
 body.fr-hv{--cm:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%223%22%20stroke-linecap=%22square%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M2%2062V2H62%22/%3E%3Cpath%20d=%22M10%2062V10H62%22/%3E%3Cpath%20d=%22M18%2018H44V44H26V26H35%22%20stroke-width=%223.5%22/%3E%3C/svg%3E")}
 body.fr-sen{--cm:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%223%22%20stroke-linecap=%22square%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M3%203H61%22%20stroke-width=%222.5%22/%3E%3Cpath%20d=%22M3%203V61%22%20stroke-width=%222.5%22/%3E%3Cpath%20d=%22M8%208C34%208%2044%2018%2040%2030C26%2028%2012%2022%208%208Z%22%20fill=%22%23000%22/%3E%3Cpath%20d=%22M8%208C8%2034%2018%2044%2030%2040C28%2026%2022%2012%208%208Z%22%20fill=%22%23000%22/%3E%3Ccircle%20cx=%2214%22%20cy=%2214%22%20r=%223.5%22%20fill=%22%23fff%22%20stroke=%22none%22/%3E%3C/svg%3E")}
 /* tiêu đề */
-.hdt{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(86%,780px);text-align:center;z-index:3;padding:clamp(8px,1.6vw,16px) clamp(14px,3vw,30px) clamp(10px,1.8vw,18px)}
+.hdt{position:absolute;left:var(--hdx,50%);bottom:var(--hdy,7%);transform:translateX(-50%) scale(var(--hds,1));transform-origin:50% 100%;width:min(86%,780px);text-align:center;z-index:3;padding:clamp(8px,1.6vw,16px) clamp(14px,3vw,30px) clamp(10px,1.8vw,18px)}
 .hdk{font:700 clamp(11px,1.7vw,18px)/1.3 var(--font-display);text-transform:uppercase;letter-spacing:.16em}
 .hdm h1{margin:2px 0 0;font:800 clamp(20px,4.2vw,46px)/1.15 var(--font-display);text-transform:uppercase;letter-spacing:.07em;text-shadow:none;-webkit-text-stroke:0}
 .hdo{display:none;font-size:clamp(11px,1.6vw,17px);letter-spacing:.2em;line-height:1.4;margin:3px 0}
@@ -288,7 +288,7 @@ body.hs-ct .hdm h1{color:#ffe29a;-webkit-text-stroke:7px rgba(35,12,8,.92)}
 /* 4. Chỉ ảnh */
 body.hs-no .hdt{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
 .hdcap{max-width:1280px;margin:0 auto;text-align:center;font-size:13.5px;color:var(--muted);padding:8px 14px;background:var(--surface)}
-.cms-img{z-index:6}.cms-pos{left:12px;right:auto;top:12px;z-index:6}
+.cms-img{z-index:6}.cms-pos{left:12px;right:auto;top:12px;z-index:6}.cms-hd{top:48px}
 .posov{position:absolute;inset:0;z-index:8;cursor:grab;touch-action:none;outline:3px dashed #ffe9a8;outline-offset:-3px}.posov.dr{cursor:grabbing}
 .posbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:8px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;cursor:default;max-width:96%;font-size:13px}.posbar input{width:140px}
 @media(max-width:560px){.hd{height:calc(100vw*.66);min-height:0;padding:0;background:var(--bn,url(img/banner.jpg)) var(--bnp,center top)/var(--bns,cover) var(--brand,#5b1212)}.hd::before{inset:6px}.hd .c{width:30px;height:30px}.hd .tl{left:6px;top:6px}.hd .tr{right:6px;top:6px}.hd .bl{left:6px;bottom:6px}.hd .br{right:6px;bottom:6px}body.fr-hv .hd .c,body.fr-sen .hd .c{width:40px;height:40px}.hdt{bottom:5%;width:92%}.hdo{display:none!important}.hdcap{font-size:12px}}
@@ -1269,6 +1269,7 @@ async function initDb(){
     sub(col('siteimg'),L=>{state.siteImg={};L.forEach(x=>{if(x.v&&x.v.d)state.siteImg[x.id]=x.v.d});applySite();refresh()});
     sub(col('events'),L=>{state.events=L.map(x=>Object.assign({id:x.id},x.v));refresh()});
     sub(col('rsvps'),L=>{state.rsvps=L.map(x=>Object.assign({id:x.id},x.v));refresh()});
+    sub(col('albums'),L=>{state.albumDocs={};L.forEach(x=>{state.albumDocs[x.id]=x.v});refresh()});
     sub(col('gallery'),L=>{state.gal={};state.galUid={};L.forEach(x=>{if(x.v&&x.v.d){state.gal[x.id]=x.v.d;state.galUid[x.id]=x.v.uid}});mergePhotos();refresh()});
     let lastKey=null,unsubU=null;
     const onAccess=()=>{const k=(state.user?state.user.uid:'')+'|'+state.access+'|'+state.isAdmin;
@@ -1309,8 +1310,12 @@ const HIST=[
  {y:'Hôm nay',t:'Số hoá gia phả',b:'Gia phả được chuyển thành dữ liệu để tra cứu trên trang web này. Con cháu có thể bổ sung thông tin, hình ảnh và bài viết để dòng họ có thêm tư liệu.'}
 ];
 const HPH=[['h1','Nhà thờ họ'],['h2','Mộ Nhất Thế Tổ (xứ Lòi Két)'],['h3','Sắc phong, văn bản cổ'],['h4','Gia phả các thời'],['h5','Lễ giỗ, họp họ'],['h6','Ảnh tư liệu khác']];
-const gcap=(id,l)=>((state.site&&state.site.t)||{})['gcap-'+id]||l;
-const albums=()=>HPH.concat(((state.site&&state.site.albums)||[]).map(a=>[a.id,a.t]));
+state.albumDocs={};
+const gcap=(id,l)=>((state.albumDocs||{})[id]||{}).t||((state.site&&state.site.t)||{})['gcap-'+id]||l;
+const albums=()=>{const D=state.albumDocs||{},seen=new Set(HPH.map(h=>h[0])),cu=[];
+  Object.entries(D).forEach(([id,v])=>{if(!seen.has(id)&&v&&v.t){seen.add(id);cu.push([id,v.t,v.at||0])}});
+  ((state.site&&state.site.albums)||[]).forEach(a=>{if(!seen.has(a.id)){seen.add(a.id);cu.push([a.id,a.t,0])}});
+  cu.sort((a,b)=>a[2]-b[2]);return HPH.map(h=>[h[0],gcap(h[0],h[1])]).concat(cu.map(c=>[c[0],c[1]]))};
 function albumKeys(a){return Object.keys(state.photos).filter(k=>k===a||k.startsWith(a+'_')).sort((x,y)=>x===a?-1:y===a?1:x<y?-1:1)}
 function gslot(id,label){label=gcap(id,label);const ks=albumKeys(id),d=ks.length?state.photos[ks[0]]:null;
   return `<div><button class="gslot" data-g="${id}" aria-label="${esc(label)}">${d?`<img src="${d}" alt="${esc(label)}"><span class="gcnt">${ks.length} ảnh</span>`:`<span style="font-size:28px">＋</span><span style="font-size:13px">Thêm ảnh</span>`}</button><div class="gcap">${esc(label)}</div></div>`}
@@ -1326,32 +1331,40 @@ gInp.onchange=async()=>{const fs=[...gInp.files];gInp.value='';const a=gTarget;i
   refresh();gDialog(a,(albums().find(x=>x[0]===a)||[0,''])[1]);
   if(bad)alert_('Có '+bad+' tệp không đọc được. Hãy chọn tệp JPG hoặc PNG.');else if(warn)alert_('Ảnh hiện chỉ lưu trong tab này vì tài khoản chưa có quyền đóng góp.')};
 const gCanDel=k=>typeof canDelUid!=='function'||canDelUid(state.galUid&&state.galUid[k]);
-function gDialog(id,label0){gTarget=id;const A=adm(),label=gcap(id,label0),ks=albumKeys(id),cust=((state.site&&state.site.albums)||[]).some(a=>a.id===id);
+function gDialog(id,label0){gTarget=id;const A=adm(),label=gcap(id,label0),ks=albumKeys(id),D=state.albumDocs=state.albumDocs||{},doc=D[id],
+    isDef=HPH.some(h=>h[0]===id),legacy=((state.site&&state.site.albums)||[]).some(a=>a.id===id);
+  const canRen=A||(!isDef&&(typeof canDelUid!=='function'||!!(doc&&doc.uid&&canDelUid(doc.uid))));
+  const canAlb=!isDef&&(A||typeof canDelUid!=='function'||(doc&&doc.uid&&canDelUid(doc.uid)&&ks.every(gCanDel)));
   const d=$('#dlg');d.className='dlg wide';
   d.innerHTML=`<h2 id="dtitle">${esc(label)}</h2><p class="meta">${ks.length?ks.length+' ảnh. Bấm vào ảnh để xem lớn.':'Chưa có ảnh. Bấm Thêm ảnh, có thể chọn nhiều ảnh cùng lúc.'}</p>
   ${ks.length?`<div class="gal gal2">${ks.map(k=>`<div class="gph"><img src="${state.photos[k]}" alt="" data-pk="${k}" loading="lazy">${gCanDel(k)?`<button class="gx" data-pd="${k}" aria-label="Xoá ảnh này">✕</button>`:''}</div>`).join('')}</div>`:''}
-  ${A?`<label class="f">Tên album<input type="text" id="gn" maxlength="120"></label><div class="err" id="ge" role="alert"></div>`:''}
-  <div class="row"><button class="btn" id="gc">Thêm ảnh</button>${A?'<button class="btn ghost" id="gs">Lưu tên</button>':''}${(A&&cust)?'<button class="btn ghost" id="ga">Xoá album</button>':''}<button class="btn ghost" id="gq">Đóng</button></div>`;
+  ${canRen?'<label class="f">Tên album<input type="text" id="gn" maxlength="120"></label>':''}<div class="err" id="ge" role="alert"></div>
+  <div class="row"><button class="btn" id="gc">Thêm ảnh</button>${canRen?'<button class="btn ghost" id="gs">Lưu tên</button>':''}${canAlb?'<button class="btn ghost" id="ga">Xoá album</button>':''}<button class="btn ghost" id="gq">Đóng</button></div>
+  <p class="meta">Bạn chỉ xoá được ảnh, và đổi tên hoặc xoá được album, do chính bạn thêm.</p>`;
   $('#ov').hidden=false;$('#gc').onclick=()=>{if(needLogin())return;gInp.click()};$('#gq').onclick=closeDialog;
   d.querySelectorAll('[data-pk]').forEach(im=>im.onclick=()=>{const k=im.dataset.pk;lightbox(state.photos[k],label);$('#zq').onclick=()=>gDialog(id,label0)});
   d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=b.dataset.pd;delete state.photos[k];refresh();gDialog(id,label0);
     if(DB){try{await DB.doc('gallery/'+k).delete()}catch(e){}}});
-  if(A){$('#gn').value=label;
-    $('#gs').onclick=async()=>{const v=$('#gn').value.trim(),S=state.site;S.t=S.t||{};const k='gcap-'+id,old=S.t[k],al=S.albums||[],oa=JSON.stringify(al);
-      const ca=al.find(a=>a.id===id);
-      if(ca){if(v)ca.t=v}else{if(!v||v===label0)delete S.t[k];else S.t[k]=v}
-      try{if(DB)await DB.doc('site/config').set(state.site);closeDialog();refresh()}
-      catch(e){if(old===undefined)delete S.t[k];else S.t[k]=old;if(ca)S.albums=JSON.parse(oa);$('#ge').textContent='Chưa lưu được tên. Cần quyền quản trị.'}};
-    const ga=$('#ga');if(ga)ga.onclick=async()=>{if(!confirm('Xoá album này cùng tất cả ảnh trong album?'))return;
-      const S=state.site,oa=S.albums;S.albums=oa.filter(a=>a.id!==id);const gone=ks.slice();gone.forEach(k=>delete state.photos[k]);
-      try{if(DB){await DB.doc('site/config').set(S);for(const k of gone){try{await DB.doc('gallery/'+k).delete()}catch(e){}}}closeDialog();refresh()}
-      catch(e){S.albums=oa;$('#ge').textContent='Chưa xoá được. Cần quyền quản trị.'}}}}
-function albumAdd(){const d=$('#dlg');d.className='dlg';
+  if(canRen){$('#gn').value=label;
+  $('#gs').onclick=async()=>{const v=$('#gn').value.trim();if(!v){$('#ge').textContent='Cần có tên album.';return}
+    const old=doc?Object.assign({},doc):null;D[id]=Object.assign({},doc||{},{t:v,at:(doc&&doc.at)||Date.now()});
+    try{if(DB){if(doc)await DB.doc('albums/'+id).update({t:v});else await DB.doc('albums/'+id).set({t:v,at:D[id].at})}closeDialog();refresh()}
+    catch(e){if(old)D[id]=old;else delete D[id];$('#ge').textContent='Chưa lưu được tên. Chỉ người tạo album hoặc quản trị viên được đổi tên.'}};}
+  const ga=$('#ga');if(ga)ga.onclick=async()=>{if(!confirm('Xoá album này cùng tất cả ảnh trong album?'))return;
+    const gone=ks.slice(),od=doc;gone.forEach(k=>delete state.photos[k]);delete D[id];
+    const S=state.site,oa=S.albums;
+    try{if(DB){for(const k of gone){try{await DB.doc('gallery/'+k).delete()}catch(e){}}
+        if(od)await DB.doc('albums/'+id).delete();
+        if(legacy&&A){S.albums=oa.filter(a=>a.id!==id);await DB.doc('site/config').set(S)}}
+      else if(legacy)S.albums=oa.filter(a=>a.id!==id);
+      closeDialog();refresh()}
+    catch(e){if(od)D[id]=od;S.albums=oa;$('#ge').textContent='Chưa xoá được album này.'}}}
+function albumAdd(){if(needLogin())return;const d=$('#dlg');d.className='dlg';
   d.innerHTML=`<h2 id="dtitle">Thêm album ảnh</h2><label class="f">Tên album (ví dụ: Kỵ họ 2026)<input type="text" id="an" maxlength="120"></label><div class="err" id="ae" role="alert"></div><div class="row"><button class="btn" id="as">Tạo album</button><button class="btn ghost" id="aq">Huỷ</button></div>`;
   $('#ov').hidden=false;$('#an').focus();$('#aq').onclick=closeDialog;
   $('#as').onclick=async()=>{const v=$('#an').value.trim();if(!v){$('#ae').textContent='Cần có tên album.';return}
-    const S=state.site,oa=S.albums;S.albums=(oa||[]).concat([{id:'a'+Date.now().toString(36),t:v}]);
-    try{if(DB)await DB.doc('site/config').set(S);closeDialog();refresh()}catch(e){S.albums=oa;$('#ae').textContent='Chưa tạo được. Cần quyền quản trị.'}}}
+    const id='a'+Date.now().toString(36),D=state.albumDocs=state.albumDocs||{},at=Date.now();D[id]={t:v,at};
+    try{if(DB)await DB.doc('albums/'+id).set({t:v,at});closeDialog();refresh()}catch(e){delete D[id];$('#ae').textContent='Chưa tạo được. Cần tài khoản đã được duyệt.'}}}
 
 /* ---------- blog dòng họ ---------- */
 state.posts=[];state.localPosts=[];state.news=[];state.localNews=[];
@@ -1545,7 +1558,7 @@ function renderHome(){
    <figure style="margin:0"><img src="img/ban-do.jpg" alt="Bản đồ tỉnh Quảng Trị thời Pháp thuộc" loading="lazy" data-lb="ban-do" data-ci="ban-do" style="width:100%;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)"><figcaption class="meta" style="margin-top:6px">Bản đồ tỉnh Quảng Trị thời Pháp thuộc (tỷ lệ 1:500.000), có ghi địa danh Cổ Lũy ở vùng đồng bằng ven biển. Bấm vào ảnh để xem lớn.</figcaption></figure></div>
   <div class="card"><h2 style="margin-top:0" data-ck="doc-h">Hình ảnh tư liệu của họ</h2>
    <p class="meta" data-ck="doc-p">Bấm vào ô để thêm ảnh nhà thờ, mộ phần, sắc phong, gia phả cũ hoặc ảnh lễ giỗ. Bấm lại để đổi hoặc xoá.</p>
-   <div class="gal">${albums().map(([i,l])=>gslot(i,l)).join('')}</div>${adm()?'<p style="margin:12px 0 0"><button class="btn ghost sm" id="newalb">Thêm album</button></p>':''}</div>
+   <div class="gal">${albums().map(([i,l])=>gslot(i,l)).join('')}</div><p style="margin:12px 0 0"><button class="btn ghost sm" id="newalb">Thêm album</button></p></div>
   <p class="meta" style="margin-top:12px">Nguồn: “Những sự tích của họ Nguyễn Đặng” (Nguyễn Đặng Vọng, 1973) và Gia phả phái 3 họ Nguyễn Đặng (2008).</p>`;
   const v=$('#view');
   v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gDialog(b.dataset.g,(albums().find(x=>x[0]===b.dataset.g)||[0,b.getAttribute('aria-label')])[1]));
@@ -1748,7 +1761,8 @@ function cmsUI(){
     b.innerHTML=state.cmsOn?`<span class="cmsl">Đang chỉnh sửa trang. Bấm vào chữ hoặc ảnh có viền vàng để sửa.</span><button class="btn sm" data-cm="font">Giao diện: màu, chữ, trang trí</button><button class="btn sm" data-cm="bg">Ảnh nền trang</button>${home?'<button class="btn sm" data-cm="blk">＋ Thêm khối vào trang chủ</button>':''}<button class="btn gold sm" data-cm="off">Xong</button>`:'<button class="btn" data-cm="on">✎ Chỉnh sửa trang</button>'}
   document.querySelectorAll('[data-cimgbox]').forEach(bx=>{let bt=bx.querySelector(':scope>.cms-img');
     if(!bt){bt=document.createElement('button');bt.type='button';bt.className='btn gold sm cms-img';bt.dataset.cimg=bx.dataset.cimgbox;bt.dataset.lab=bx.dataset.lab||'';bt.textContent='Đổi '+(bx.dataset.lab||'ảnh');bx.appendChild(bt)}
-    if(!bx.querySelector(':scope>.cms-pos')){const bp=document.createElement('button');bp.type='button';bp.className='btn gold sm cms-img cms-pos';bp.dataset.cpos=bx.dataset.cimgbox;bp.textContent='Kéo căn ảnh';bx.appendChild(bp)}});
+    if(!bx.querySelector(':scope>.cms-pos')){const bp=document.createElement('button');bp.type='button';bp.className='btn gold sm cms-img cms-pos';bp.dataset.cpos=bx.dataset.cimgbox;bp.textContent='Kéo căn ảnh';bx.appendChild(bp)}
+    if(bx.dataset.cimgbox==='banner'&&!bx.querySelector(':scope>.cms-hd')){const bh=document.createElement('button');bh.type='button';bh.className='btn gold sm cms-img cms-pos cms-hd';bh.dataset.chd='1';bh.textContent='Kéo chữ';bx.appendChild(bh)}});
 }
 /* kéo ảnh để căn (crop) cho banner và ảnh nền trang chủ */
 const POSI={banner:{box:'.hd',pv:'--bnp',sv:'--bns',def:'img/banner.jpg',lab:'banner'},hero:{box:'.hero2',pv:'--herop',sv:'--heros',def:'img/cong-lang-cu.jpg',lab:'ảnh nền trang chủ'}};
@@ -1756,6 +1770,7 @@ const natCache={};
 function natOf(url,cb){if(natCache[url]){cb(natCache[url]);return}const im=new Image();im.onload=()=>{natCache[url]=[im.naturalWidth,im.naturalHeight];cb(natCache[url])};im.src=url}
 function posApply(){const root=document.documentElement,P=(state.site&&state.site.pos)||{};
   Object.entries(POSI).forEach(([k,c])=>{const p=P[k],box=document.querySelector(c.box);
+    if(k==='banner'){const h=P.hdt;if(h){root.style.setProperty('--hdx',h.x+'%');root.style.setProperty('--hdy',h.y+'%');root.style.setProperty('--hds',(h.s||100)/100)}else['--hdx','--hdy','--hds'].forEach(v=>root.style.removeProperty(v))}
     if(!p){root.style.removeProperty(c.pv);root.style.removeProperty(c.sv);return}
     root.style.setProperty(c.pv,p.x+'% '+p.y+'%');
     if(!(p.z>100)){root.style.removeProperty(c.sv);return}
@@ -1781,6 +1796,20 @@ function posEdit(k){const c=POSI[k],box=document.querySelector(c.box);if(!box||b
       if(a==='no'){if(old)S.pos[k]=old;else delete S.pos[k];ov.remove();posApply();return}
       if(a==='rs'){delete S.pos[k];ov.remove();if(await cmsSave(saveSite)){posApply()}else{if(old)S.pos[k]=old;posApply()}return}
       push();if(await cmsSave(saveSite)){ov.remove()}else{if(old)S.pos[k]=old;else delete S.pos[k];ov.remove();posApply()}}})}
+function hdEdit(){const box=document.querySelector('.hd');if(!box||box.querySelector('.posov'))return;
+  const S=state.site;S.pos=S.pos||{};const old=S.pos.hdt?Object.assign({},S.pos.hdt):null,p=Object.assign({x:50,y:7,s:100},old||{});
+  const ov=document.createElement('div');ov.className='posov';
+  ov.innerHTML=`<div class="posbar" style="bottom:auto;top:10px"><span>Kéo để dời chữ. Cỡ chữ:</span><input type="range" min="50" max="130" value="${p.s}" aria-label="Cỡ chữ"><button class="btn sm" data-ps="ok">Lưu</button><button class="btn ghost sm" data-ps="rs">Về mặc định</button><button class="btn ghost sm" data-ps="no">Huỷ</button></div>`;
+  box.appendChild(ov);const push=()=>{S.pos.hdt=Object.assign({},p);posApply()};let st=null;
+  ov.addEventListener('pointerdown',e=>{if(e.target.closest('.posbar'))return;st={x:e.clientX,y:e.clientY,px:p.x,py:p.y};ov.classList.add('dr');ov.setPointerCapture(e.pointerId)});
+  ov.addEventListener('pointermove',e=>{if(!st)return;const r=box.getBoundingClientRect();
+    p.x=Math.round(Math.max(0,Math.min(100,st.px+(e.clientX-st.x)/r.width*100))*10)/10;p.y=Math.round(Math.max(-10,Math.min(95,st.py-(e.clientY-st.y)/r.height*100))*10)/10;push()});
+  const up=()=>{st=null;ov.classList.remove('dr')};ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+  ov.querySelector('input').oninput=e=>{p.s=+e.target.value;push()};
+  ov.querySelector('.posbar').onclick=async e=>{const a=e.target.dataset.ps;if(!a)return;e.stopPropagation();
+    if(a==='no'){if(old)S.pos.hdt=old;else delete S.pos.hdt;ov.remove();posApply();return}
+    if(a==='rs'){delete S.pos.hdt;ov.remove();if(!(await cmsSave(saveSite))){if(old)S.pos.hdt=old}posApply();return}
+    push();if(await cmsSave(saveSite)){ov.remove()}else{if(old)S.pos.hdt=old;else delete S.pos.hdt;ov.remove();posApply()}}}
 function cmsAct(a){
   if(a==='on'){state.cmsOn=true;applySite()}
   else if(a==='off'){state.cmsOn=false;applySite()}
@@ -1793,6 +1822,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#ov,#cms'))return;
   const stop=()=>{e.preventDefault();e.stopPropagation()};
   if(e.target.closest('.posov'))return;
+  const hh=e.target.closest('[data-chd]');if(hh){stop();hdEdit();return}
   const ps=e.target.closest('[data-cpos]');if(ps){stop();posEdit(ps.dataset.cpos);return}
   const bk=e.target.closest('[data-bk]');if(bk){stop();blockAct(bk.dataset.bk);return}
   const bt=e.target.closest('[data-cimg]');if(bt){stop();imgDialog(bt.dataset.cimg,bt.dataset.lab);return}
