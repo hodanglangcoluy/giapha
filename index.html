@@ -470,7 +470,7 @@ function renderSearch(){
   const am=$('#addm');if(am)am.onclick=()=>addMemberDialog();
   renderResults();
 }
-const norm=s=>String(s||'').toLowerCase().normalize('NFC');
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ');
 function renderResults(){
   const box=$('#res');if(!box)return;
   const q=norm(state.q).trim();
