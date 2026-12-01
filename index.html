@@ -483,7 +483,8 @@ function renderResults(){
     if(!q)return true;
     const e=eff(p);return norm([e.n,e.fn,e.mn,e.nt,e.addr,e.at].join(' ')).includes(q)});
   const sh=out.slice(0,state.shown);
-  box.innerHTML=`<div class="muted small" style="margin-bottom:8px">${out.length} kết quả</div>
+  state.out=out;
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="muted small">${out.length} kết quả</span><button class="btn ghost sm" id="dlw">Tải bản in (Word)</button></div>
   <div class="card tablewrap" style="padding:6px 10px"><table class="list"><thead><tr><th>Họ và tên</th><th>Đời</th><th>Cha</th><th>Năm sinh</th><th>Hoàn thiện</th></tr></thead><tbody>
   ${sh.map(p=>{const f=p.f&&byid.get(p.f);const n=pct(p);
    return `<tr><td>${link(p)}<div class="small muted">${p.r==='D'?((()=>{const pa=byid.get(partnerOf.get(p.i));return pa?`${roleOf(p)} của ${link(pa)}`:(isF(p)?'Dâu':'Rể')})())+' · ':''}${esc(BR[p.br]||'')}</div></td><td>${p.d}</td>
@@ -492,6 +493,7 @@ function renderResults(){
   </tbody></table></div>
   ${out.length>sh.length?`<p><button class="btn ghost" id="more">Xem thêm ${Math.min(40,out.length-sh.length)} người</button></p>`:''}`;
   const m=$('#more');if(m)m.onclick=()=>{state.shown+=40;renderResults()};
+  const dw=$('#dlw');if(dw)dw.onclick=()=>{const all=out.length===DATA.length;wordDownload(out,all?'GIA PHẢ HỌ NGUYỄN ĐẶNG':'GIA PHẢ HỌ NGUYỄN ĐẶNG (danh sách đã lọc)',all?'gia-pha-ho-nguyen-dang.docx':'gia-pha-danh-sach-loc.docx')};
 }
 
 /* profile */
@@ -512,7 +514,7 @@ function renderProfile(id,soft){
   <div class="ph"><button class="btn ghost" data-photo="1" style="padding:0;width:84px;height:84px;overflow:hidden;border-radius:12px" aria-label="Thêm hoặc đổi ảnh">${photoOf(p0.i)?`<img src="${photoOf(p0.i)}" alt="" style="width:100%;height:100%;object-fit:cover">`:'<span class="small">+ Thêm ảnh</span>'}</button><h2>${esc(clean(p0.n))}</h2>${/huý|húy/i.test(p0.n)?`<span class="small muted">(${esc(p0.n.replace(/^.*?(huý|húy)/i,"$1"))})</span>`:""}<span class="chip">Đời ${p0.d}</span>${p0.gi?`<span class="chip">Giòng ${esc(String(p0.gi).toLowerCase())}</span>`:''}<span class="chip">${p0.r==='D'?(isF(p0)?'Dâu':'Rể'):gender}</span><span class="chip">${esc(BR[p0.br]||'')}</span></div>
   ${vtBlock(p0)}
   <div class="row" style="margin-bottom:14px"><div style="width:220px"><div class="small muted">Mức hoàn thiện hồ sơ ${n}%</div><div class="bar ${cls(n)==='low'?'low':''}"><i style="width:${n}%"></i></div></div>
-   <button class="btn" data-add="">Gửi cập nhật cho hồ sơ này</button></div>
+   <button class="btn" data-add="">Gửi cập nhật cho hồ sơ này</button> <button class="btn ghost" data-dlp="1">Tải hồ sơ (Word)</button></div>
   <div class="grid2">
    <div class="card"><h3>Thông tin cá nhân</h3><dl class="kv">
      ${row('gt',val(p0,'gt'))}${row('tt',val(p0,'tt'))}
@@ -535,6 +537,7 @@ function renderProfile(id,soft){
     <div class="card small muted">${p0.added?'Nguồn: do con cháu bổ sung và đã được ban biên soạn duyệt.':'Nguồn: gia phả phái 3 (bản 2008), bảng số '+p0.b+'.'} ${miss.length?`Còn ${miss.length} mục cần thu thập.`:'Hồ sơ đã đủ các mục theo dõi.'}</div>
    </div></div>`;
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openDialog(p0.i,b.dataset.add));
+  v.querySelectorAll('[data-dlp]').forEach(b=>b.onclick=()=>{const ks=(kidsOf.get(p0.i)||[]).map(i=>byid.get(i)).filter(Boolean),sp=(p0.s||[]).map(i=>byid.get(i)).filter(Boolean);wordDownload([p0].concat(sp),'HỒ SƠ: '+clean(eff(p0).n).toUpperCase(),'ho-so-'+fold(clean(p0.n)).replace(/[^a-z0-9]+/g,'-')+'.docx')});
   v.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>photoDialog(p0.i));
   v.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>relDialog(b.dataset.rel,p0.i));
   v.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>admAct(b.dataset.adm,p0.i));
@@ -1113,13 +1116,14 @@ function renderPoster(){
    <label class="f" style="flex:2;min-width:230px">Gốc cây phả đồ<select id="pr">${opts}</select></label>
    <label class="f" style="flex:1;min-width:120px">Số đời hiển thị<select id="pd">${[2,3,4,5,6].map(n=>`<option ${state.pdepth==n?'selected':''}>${n}</option>`).join('')}</select></label>
    <label class="small" style="min-height:38px;display:flex;align-items:center;gap:6px"><input type="checkbox" id="ps" ${state.pspouse?'checked':''}> Hiện vợ/chồng</label>
-   <div class="row"><button class="btn ghost sm" id="zo" aria-label="Thu nhỏ">−</button><button class="btn ghost sm" id="zf">Vừa khung</button><button class="btn ghost sm" id="zi" aria-label="Phóng to">+</button></div>
+   <div class="row"><button class="btn ghost sm" id="pwa3">Tải Word (1 trang A3)</button><button class="btn ghost sm" id="pwa4">Tải Word (nhiều trang A4)</button><button class="btn ghost sm" id="zo" aria-label="Thu nhỏ">−</button><button class="btn ghost sm" id="zf">Vừa khung</button><button class="btn ghost sm" id="zi" aria-label="Phóng to">+</button></div>
   </div>
   <div id="pw" style="overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:80vh;background:#5b1212"></div>
   <p class="small muted" style="margin-top:8px">Ảnh được thu nhỏ khi tải lên. ${state.mode==='db'?'Ảnh được lưu chung nên mọi người cùng thấy.':'Chế độ chạy thử: ảnh chỉ lưu trong tab này.'}</p>`;
   $('#pr').onchange=e=>{state.proot=+e.target.value;state.zoom=0;renderPoster()};
   $('#pd').onchange=e=>{state.pdepth=+e.target.value;state.zoom=0;renderPoster()};
   $('#ps').onchange=e=>{state.pspouse=e.target.checked;paintPoster()};
+  [['pwa3','a3'],['pwa4','a4']].forEach(([id,m])=>$('#'+id).onclick=async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='Đang tạo file…';try{await posterWord(m)}catch(x){alert_('Chưa tạo được file Word. Hãy thử số đời ít hơn.')}b.disabled=false;b.textContent=t});
   $('#zo').onclick=()=>{state.zoom=Math.max(.15,(state.zoom||1)-.1);applyZoom()};
   $('#zi').onclick=()=>{state.zoom=Math.min(1.5,(state.zoom||1)+.1);applyZoom()};
   $('#zf').onclick=()=>{const w=$('#pw'),sv=w.querySelector('svg');state.zoom=Math.min(1,(w.clientWidth-2)/+sv.dataset.w);applyZoom()};
@@ -1531,6 +1535,79 @@ function lunar2solar(ld,lm,ly,leap,tz=7){let a11,b11;if(lm<11){a11=lm11(ly-1,tz)
  const k=Math.floor(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;
  if(b11-a11>365){const lo=leapOff(a11,tz);let lmo=lm-11;if(lmo<0)lmo+=12;if(leap!==0&&lm!==lo-2)return null;if(leap!==0||off>=lo)off+=1}
  return jdToDate(nmDay(k+off,tz)+ld-1)}
+
+/* ---------- tải bản in (Word .docx), tạo ngay trên máy, không gửi dữ liệu đi đâu ---------- */
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>8&255,n>>16&255,n>>>24&255];
+  files.forEach(([name,txt])=>{const nb=enc.encode(name),d=typeof txt==='string'?enc.encode(txt):txt,c=crc32(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),0,0]);
+    parts.push(lh,nb,d);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),nb);
+    off+=lh.length+nb.length+d.length});
+  let cs=0;cd.forEach(x=>cs+=x.length);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cd,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const wx=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wp=(t,o={})=>`<w:p><w:pPr>${o.c?'<w:jc w:val="center"/>':''}<w:spacing w:before="${o.b||0}" w:after="${o.a==null?40:o.a}"/>${o.k?'<w:keepNext/>':''}</w:pPr>${(Array.isArray(t)?t:[[t,o.bold]]).map(([x,b])=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${b?'<w:b/>':''}${o.i?'<w:i/>':''}<w:sz w:val="${o.z||24}"/></w:rPr><w:t xml:space="preserve">${wx(x)}</w:t></w:r>`).join('')}</w:p>`;
+function docxPersons(list,title){
+  const out=[wp(title,{c:1,bold:1,z:34,a:80}),wp('Phái 3, làng Cổ Lũy, xã Hải Ba, huyện Hải Lăng, tỉnh Quảng Trị',{c:1,i:1,a:60}),wp('Ngày in: '+new Date().toLocaleDateString('vi-VN')+'. Số người: '+list.length,{c:1,i:1,a:200})];
+  const ss=list.slice().sort((a,b)=>a.d-b.d||(a.br||0)-(b.br||0)||a.i-b.i);let gen=null;
+  ss.forEach(p0=>{const p=eff(p0);
+    if(p.d!==gen){gen=p.d;out.push(wp('ĐỜI '+gen,{bold:1,z:28,b:280,a:100,k:1}))}
+    const L=[];const add=(l,v)=>{if(v)L.push([l,String(v)])};
+    const nm=clean(p.n);
+    out.push(wp([[nm,1],[(()=>{const t=[p.r==='D'?(roleOf(p0)||'Dâu/Rể'):p.gt,p.gi].filter(Boolean).join(', ');return t?' ('+t+')':''})(),0]],{b:140,a:20,k:1}));
+    if(p.fn||p.mn)add('Cha mẹ',[p.fn&&('cha '+clean(p.fn)),p.mn&&('mẹ '+clean(p.mn))].filter(Boolean).join(', '));
+    const sp=(p0.s||[]).map(i=>byid.get(i)).filter(Boolean).map(q=>clean(eff(q).n));add(p.r==='C'?'Vợ/Chồng':'Chồng/Vợ',sp.join('; '));
+    if(p.r==='C'){const k=(kidsOf.get(p0.i)||[]).map(i=>byid.get(i)).filter(Boolean).map(q=>clean(eff(q).n));add('Con',k.join('; '))}
+    add('Sinh',[p.sd,p.sa&&('ÂL '+p.sa),p.bp].filter(Boolean).join(', '));
+    add('Tình trạng',p.tt);add('Mất',[p.md,p.ma&&('ÂL '+p.ma)].filter(Boolean).join(', '));add('Giỗ',p.gio);add('An táng',p.at);add('Ghi chú',p.nt);
+    L.forEach(([l,v])=>out.push(wp([[l+': ',1],[v,0]],{a:10,z:22})))});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${out.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zipStore([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml',doc]])}
+function saveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* phả đồ treo tường sang Word: một trang A3 hoặc nhiều trang A4 để ghép lại */
+const EMU=360000;
+function wImg(rid,cx,cy,id){return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${Math.round(cx)}" cy="${Math.round(cy)}"/><wp:docPr id="${id}" name="Pha do ${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="img${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cx)}" cy="${Math.round(cy)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
+const pngOf=cv=>new Promise(r=>cv.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/png'));
+async function posterWord(mode){
+  const svg=posterSVG(state.proot,state.pdepth,state.pspouse),W=+svg.match(/data-w="(\d+)"/)[1],H=+svg.match(/data-h="(\d+)"/)[1];
+  const sc=Math.min(1,7600/W),img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg width="${W}" height="${H}" `))});
+  const cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const cx=cv.getContext('2d');cx.fillStyle='#5b1212';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+  const rp=byid.get(state.proot),ttl='PHẢ ĐỒ: '+clean(nm(rp)).toUpperCase()+' ('+state.pdepth+' đời)';
+  const media=[],body=[];
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  let sect;
+  if(mode==='a3'){
+    media.push(['word/media/i1.png',await pngOf(cv)]);
+    const wcm=40,hcm=wcm*H/W;
+    body.push(wp(ttl,{c:1,bold:1,z:32,a:80}));body.push(`<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${wImg('rId10',wcm*EMU,hcm*EMU,1)}</w:p>`);
+    sect='<w:sectPr><w:pgSz w:w="23811" w:h="16838" w:orient="landscape"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+  }else{
+    const TW=1000,TH=640,cols=Math.ceil(W/TW),rows=Math.ceil(H/TH);let n=0;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){n++;
+      const sx=c*TW,sy=r*TH,w=Math.min(TW,W-sx),h=Math.min(TH,H-sy),t=document.createElement('canvas');t.width=Math.round(w*sc);t.height=Math.round(h*sc);
+      t.getContext('2d').drawImage(cv,sx*sc,sy*sc,w*sc,h*sc,0,0,t.width,t.height);
+      media.push(['word/media/i'+n+'.png',await pngOf(t)]);
+      const k=27.7/TW;
+      body.push(wp(ttl+' · mảnh hàng '+(r+1)+', cột '+(c+1)+' (xếp '+rows+' hàng x '+cols+' cột)',{bold:1,z:20,a:40}).replace('<w:pPr>','<w:pPr>'+(n>1?'<w:pageBreakBefore/>':'')));
+      body.push(`<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${wImg('rId'+(9+n),w*k*EMU,h*k*EMU,n)}</w:p>`)}
+    sect='<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+  }
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${body.join('')}${sect}</w:body></w:document>`;
+  const rels=media.map((m,i)=>`<Relationship Id="rId${mode==='a3'?10:10+i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m[0].split('/').pop()}"/>`).join('');
+  const blob=zipStore([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>'],
+    ['word/document.xml',doc]].concat(media));
+  saveBlob(blob,'pha-do-'+fold(clean(nm(rp))).replace(/[^a-z0-9]+/g,'-')+(mode==='a3'?'-A3':'-A4-nhieu-trang')+'.docx')}
+function wordDownload(list,title,fn){if(!list.length){alert_('Không có hồ sơ nào để tải.');return}saveBlob(docxPersons(list,title),fn)}
 
 /* ---------- trang chủ ---------- */
 const GAL=[
