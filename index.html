@@ -1575,7 +1575,7 @@ function renderHome(){
   const v=$('#view');
   v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gDialog(b.dataset.g,(albums().find(x=>x[0]===b.dataset.g)||[0,b.getAttribute('aria-label')])[1]));
   const na=$('#newalb');if(na)na.onclick=albumAdd;
-  v.querySelectorAll('[data-lb]').forEach(i=>i.onclick=()=>lightbox(siteImg(i.dataset.lb)||'img/'+i.dataset.lb+'.jpg',i.alt));
+  v.querySelectorAll('[data-lb]').forEach(i=>i.onclick=()=>{const fc=i.closest('figure'),fc2=fc&&fc.querySelector('figcaption');lightbox(siteImg(i.dataset.lb)||'img/'+i.dataset.lb+'.jpg',(fc2&&fc2.textContent.trim())||i.alt)});
   bindEv(v);
 }
 
