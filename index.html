@@ -121,7 +121,7 @@ ul.tree li{margin:2px 0}
 .gslot:hover{border-color:#c9a24a}.gslot img{width:100%;height:100%;object-fit:cover;display:block}
 .gcap{font-size:13px;margin-top:6px;text-align:center}
 .gslot{position:relative}.gcnt{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:10px}
-.gal2{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:10px 0}.gph{position:relative;aspect-ratio:4/3}.gph img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}.gx{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:14px}
+.gal2{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:10px 0}.gph{position:relative;aspect-ratio:4/3}.gph img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}.gpc{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;line-height:1.25;padding:3px 6px;border-radius:0 0 8px 8px;pointer-events:none;max-height:3.2em;overflow:hidden}.gx{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:14px}
 .nkind{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#efe6d2;color:var(--brand,#5b1212)}
 .nkind.fund{background:var(--brand,#5b1212);color:var(--gold,#ffe9a8)}
 .bar{height:12px;border-radius:99px;background:#e7e2d6;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a32a2a,#d9a441)}
@@ -1270,7 +1270,7 @@ async function initDb(){
     sub(col('events'),L=>{state.events=L.map(x=>Object.assign({id:x.id},x.v));refresh()});
     sub(col('rsvps'),L=>{state.rsvps=L.map(x=>Object.assign({id:x.id},x.v));refresh()});
     sub(col('albums'),L=>{state.albumDocs={};L.forEach(x=>{state.albumDocs[x.id]=x.v});refresh()});
-    sub(col('gallery'),L=>{state.gal={};state.galUid={};L.forEach(x=>{if(x.v&&x.v.d){state.gal[x.id]=x.v.d;state.galUid[x.id]=x.v.uid}});mergePhotos();refresh()});
+    sub(col('gallery'),L=>{state.gal={};state.galUid={};state.photoCap={};L.forEach(x=>{if(x.v&&x.v.d){state.gal[x.id]=x.v.d;state.galUid[x.id]=x.v.uid;if(x.v.c)state.photoCap[x.id]=x.v.c}});mergePhotos();refresh()});
     let lastKey=null,unsubU=null;
     const onAccess=()=>{const k=(state.user?state.user.uid:'')+'|'+state.access+'|'+state.isAdmin;
       $('#tabduyet').hidden=!state.isAdmin;renderAuth();
@@ -1310,7 +1310,7 @@ const HIST=[
  {y:'Hôm nay',t:'Số hoá gia phả',b:'Gia phả được chuyển thành dữ liệu để tra cứu trên trang web này. Con cháu có thể bổ sung thông tin, hình ảnh và bài viết để dòng họ có thêm tư liệu.'}
 ];
 const HPH=[['h1','Nhà thờ họ'],['h2','Mộ Nhất Thế Tổ (xứ Lòi Két)'],['h3','Sắc phong, văn bản cổ'],['h4','Gia phả các thời'],['h5','Lễ giỗ, họp họ'],['h6','Ảnh tư liệu khác']];
-state.albumDocs={};
+state.albumDocs={};state.photoCap={};
 const gcap=(id,l)=>((state.albumDocs||{})[id]||{}).t||((state.site&&state.site.t)||{})['gcap-'+id]||l;
 const albums=()=>{const D=state.albumDocs||{},seen=new Set(HPH.map(h=>h[0])),cu=[];
   Object.entries(D).forEach(([id,v])=>{if(!seen.has(id)&&v&&v.t){seen.add(id);cu.push([id,v.t,v.at||0])}});
@@ -1337,19 +1337,22 @@ function gDialog(id,label0){gTarget=id;const A=adm(),label=gcap(id,label0),ks=al
   const canAlb=!isDef&&(A||typeof canDelUid!=='function'||(doc&&doc.uid&&canDelUid(doc.uid)&&ks.every(gCanDel)));
   const d=$('#dlg');d.className='dlg wide';
   d.innerHTML=`<h2 id="dtitle">${esc(label)}</h2><p class="meta">${ks.length?ks.length+' ảnh. Bấm vào ảnh để xem lớn.':'Chưa có ảnh. Bấm Thêm ảnh, có thể chọn nhiều ảnh cùng lúc.'}</p>
-  ${ks.length?`<div class="gal gal2">${ks.map(k=>`<div class="gph"><img src="${state.photos[k]}" alt="" data-pk="${k}" loading="lazy">${gCanDel(k)?`<button class="gx" data-pd="${k}" aria-label="Xoá ảnh này">✕</button>`:''}</div>`).join('')}</div>`:''}
+  ${ks.length?`<div class="gal gal2">${ks.map(k=>`<div class="gph"><img src="${state.photos[k]}" alt="${esc((state.photoCap||{})[k]||'')}" title="${esc((state.photoCap||{})[k]||'')}" data-pk="${k}" loading="lazy">${(state.photoCap||{})[k]?`<span class="gpc">${esc(state.photoCap[k])}</span>`:''}${gCanDel(k)?`<button class="gx" data-pd="${k}" aria-label="Xoá ảnh này">✕</button>`:''}</div>`).join('')}</div>`:''}
   ${canRen?'<label class="f">Tên album<input type="text" id="gn" maxlength="120"></label>':''}<div class="err" id="ge" role="alert"></div>
-  <div class="row"><button class="btn" id="gc">Thêm ảnh</button>${canRen?'<button class="btn ghost" id="gs">Lưu tên</button>':''}${canAlb?'<button class="btn ghost" id="ga">Xoá album</button>':''}<button class="btn ghost" id="gq">Đóng</button></div>
+  <div class="row"><button class="btn" id="gc">Thêm ảnh</button>${canRen?'<button class="btn ghost" id="gs">Lưu tên</button>':''}${(isDef&&doc&&canRen)?'<button class="btn ghost" id="gr">Về tên mặc định</button>':''}${canAlb?'<button class="btn ghost" id="ga">Xoá album</button>':''}<button class="btn ghost" id="gq">Đóng</button></div>
   <p class="meta">Bạn chỉ xoá được ảnh, và đổi tên hoặc xoá được album, do chính bạn thêm.</p>`;
   $('#ov').hidden=false;$('#gc').onclick=()=>{if(needLogin())return;gInp.click()};$('#gq').onclick=closeDialog;
-  d.querySelectorAll('[data-pk]').forEach(im=>im.onclick=()=>{const k=im.dataset.pk;lightbox(state.photos[k],label);$('#zq').onclick=()=>gDialog(id,label0)});
-  d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=b.dataset.pd;delete state.photos[k];refresh();gDialog(id,label0);
-    if(DB){try{await DB.doc('gallery/'+k).delete()}catch(e){}}});
+  d.querySelectorAll('[data-pk]').forEach(im=>im.onclick=()=>{const k=im.dataset.pk;lightbox(state.photos[k],label,k,()=>gDialog(id,label0))});
+  d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=b.dataset.pd;delete state.photos[k];if(state.photoCap)delete state.photoCap[k];
+    const reset=isDef&&doc&&!albumKeys(id).length;if(reset)delete D[id];
+    refresh();gDialog(id,reset?HPH.find(h=>h[0]===id)[1]:label0);
+    if(DB){try{await DB.doc('gallery/'+k).delete()}catch(e){}if(reset){try{await DB.doc('albums/'+id).delete()}catch(e){}}}});
   if(canRen){$('#gn').value=label;
   $('#gs').onclick=async()=>{const v=$('#gn').value.trim();if(!v){$('#ge').textContent='Cần có tên album.';return}
     const old=doc?Object.assign({},doc):null;D[id]=Object.assign({},doc||{},{t:v,at:(doc&&doc.at)||Date.now()});
     try{if(DB){if(doc)await DB.doc('albums/'+id).update({t:v});else await DB.doc('albums/'+id).set({t:v,at:D[id].at})}closeDialog();refresh()}
     catch(e){if(old)D[id]=old;else delete D[id];$('#ge').textContent='Chưa lưu được tên. Chỉ người tạo album hoặc quản trị viên được đổi tên.'}};}
+  const gr=$('#gr');if(gr)gr.onclick=async()=>{const od=D[id];delete D[id];try{if(DB)await DB.doc('albums/'+id).delete();closeDialog();refresh()}catch(e){D[id]=od;$('#ge').textContent='Chưa đặt lại được tên.'}};
   const ga=$('#ga');if(ga)ga.onclick=async()=>{if(!confirm('Xoá album này cùng tất cả ảnh trong album?'))return;
     const gone=ks.slice(),od=doc;gone.forEach(k=>delete state.photos[k]);delete D[id];
     const S=state.site,oa=S.albums;
@@ -1534,7 +1537,16 @@ const GAL=[
  ['cong-lang-cu','Cổng làng Cổ Lũy (cổng cũ)'],['cong-lang-moi','Cổng làng Cổ Lũy xây mới năm 2024'],['nha-tho','Nhà thờ mái ngói đỏ'],['le-dong-nguoi','Ngày lễ đông người trước nhà thờ'],
  ['cong-chua','Cổng chùa Cổ Lũy'],['ao-chua','Ao và đồng lúa trước chùa'],['duong-co','Con đường làng rợp cờ ngày lễ'],['lau-long-den','Lầu lục giác và đèn lồng đỏ'],
  ['lau-co-phat','Lầu lục giác trong khuôn viên chùa'],['bang-chua','Bảng tên Chùa Cổ Lũy'],['cong-chua-khau-hieu','Cổng chùa với câu khẩu hiệu']];
-function lightbox(src,cap){$('#dlg').className='dlg wide';$('#dlg').innerHTML=`<p style="margin:0"><img src="${src}" alt="${esc(cap)}" style="max-width:100%;border-radius:10px;display:block;margin:auto"></p><p class="meta" style="margin:8px 0">${esc(cap)}</p><p><button class="btn" id="zq">Đóng</button></p>`;$('#ov').hidden=false;$('#zq').onclick=closeDialog}
+function lightbox(src,cap,k,back){const pc=k?((state.photoCap||{})[k]||''):'',can=k&&gCanDel(k);
+  $('#dlg').className='dlg wide';$('#dlg').innerHTML=`<p style="margin:0"><img src="${src}" alt="${esc(pc||cap)}" style="max-width:100%;border-radius:10px;display:block;margin:auto"></p>
+  <p class="meta" style="margin:8px 0">${esc(pc||cap)}</p>
+  ${can?`<label class="f">Tên của ảnh này<input type="text" id="pcn" maxlength="120" placeholder="Ví dụ: Lễ giỗ Nhất Thế Tổ 2026"></label><div class="err" id="pce" role="alert"></div>`:''}
+  <p class="row">${can?'<button class="btn" id="pcs">Lưu tên ảnh</button>':''}<button class="btn ghost" id="zq">Đóng</button></p>`;
+  $('#ov').hidden=false;$('#zq').onclick=back||closeDialog;
+  if(can){$('#pcn').value=pc;$('#pcs').onclick=async()=>{const v=$('#pcn').value.trim(),C=state.photoCap=state.photoCap||{},old=C[k];
+    if(v)C[k]=v;else delete C[k];
+    try{if(DB){await DB.doc('gallery/'+k).update({c:v})}lightbox(src,cap,k,back)}
+    catch(e){if(old)C[k]=old;else delete C[k];$('#pce').textContent='Chưa lưu được tên ảnh.'}}}}
 function renderHome(){
   const ups=upcoming().slice(0,3);
   $('#view').innerHTML=`
